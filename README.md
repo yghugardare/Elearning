@@ -9,11 +9,12 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Architecture drafts
+## Architecture and data model
 
 - [High-level design](docs/architecture/hld.md) covers user journeys, modules and dashboards.
 - [Low-level design](docs/architecture/lld.md) works through relationships, rules and failure cases.
 - [Codebase guide](docs/architecture/internal-architecture.md) maps the proposed folders and traces a question from the UI to the database.
+- [Entity relationship diagrams](docs/database/er-diagram.md) follow one learner across six views of the LMS.
 
 ## Contributing
 
