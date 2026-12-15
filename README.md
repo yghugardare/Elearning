@@ -14,7 +14,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Run `pnpm db:validate` to check the Prisma schema and `pnpm db:test` to replay migrations in memory. Both work without a PostgreSQL service or credentials.
 
-For persistent storage, follow the [Windows PostgreSQL 18 guide](docs/database/local-postgres.md). It covers passwords, startup, first migration, testing and shutdown. Keep the local `.env` private.
+For persistent storage, start with the [Windows CMD and pgAdmin guide](docs/database/windows-cmd.md). It covers the existing service on port 5432 and a separate instance on 55432. The [PowerShell guide](docs/database/local-postgres.md) covers the separate instance. Keep the local `.env` private.
 
 ## Architecture and data model
 

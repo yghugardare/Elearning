@@ -1,5 +1,7 @@
 # PostgreSQL 18 for local LMS development on Windows
 
+Prefer Command Prompt or want to reuse the existing service on 5432? Follow the [CMD and pgAdmin guide](windows-cmd.md) instead. Both guides cover local development. This PowerShell walkthrough uses a separate instance and grants the development role permission to create shadow databases.
+
 **For later setup.** This guide creates an isolated PostgreSQL instance on `127.0.0.1:55432`. The existing Windows service on 5432 can keep running. All commands are for PowerShell from the repository root. Run them as your usual Windows user.
 
 Want to review the PR first? Run `pnpm db:validate`, `pnpm db:generate` and `pnpm db:test`. The last command replays both SQL migrations in a disposable in-memory PGlite engine, runs the tests and discards the database. These commands work without a connection string.
