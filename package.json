@@ -13,6 +13,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
     "db:status": "prisma migrate status",
     "db:test": "node --test tests/integration/database.test.mjs",
     "db:test:local": "prisma db execute --file tests/integration/database.sql",
@@ -40,6 +41,7 @@
     "husky": "9.1.7",
     "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
+    "tsx": "4.23.16",
     "typescript": "^5"
   },
   "packageManager": "pnpm@11.23.0"
