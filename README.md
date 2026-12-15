@@ -4,10 +4,17 @@ Install dependencies and start the development server:
 
 ```sh
 pnpm install
+pnpm db:generate
 pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Database
+
+Run `pnpm db:validate` to check the Prisma schema and `pnpm db:test` to replay migrations in memory. Both work without a PostgreSQL service or credentials.
+
+For persistent storage, follow the [Windows PostgreSQL 18 guide](docs/database/local-postgres.md). It covers passwords, startup, first migration, testing and shutdown. Keep the local `.env` private.
 
 ## Architecture and data model
 
