@@ -9,6 +9,14 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Architecture drafts
+
+- [High-level design](docs/architecture/hld.md) covers user journeys, modules and dashboards.
+- [Low-level design](docs/architecture/lld.md) works through relationships, rules and failure cases.
+- [Codebase guide](docs/architecture/internal-architecture.md) maps the proposed folders and traces a question from the UI to the database.
+
+## Contributing
+
 Use Conventional Commit messages such as `feat: add course search` or
 `fix: restore lesson progress`. Git checks the message before creating the commit.
 Describe the change itself and omit assistant attribution.
