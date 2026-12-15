@@ -1,6 +1,6 @@
 # How the LMS codebase fits together
 
-**Design proposal.** The repo currently has a minimal Next.js app. This guide describes where code will go as we build each feature. The [high-level design](hld.md) covers workflows and module ownership. The [low-level design](lld.md) covers data rules and tests.
+**Implementation map.** The repository contains a minimal Next.js app, the Prisma data model and a server-only database client. Feature routes and modules below are proposed. The [high-level design](hld.md) covers workflows and module ownership. The [low-level design](lld.md) covers data rules and tests.
 
 ## Where to put a change
 
@@ -31,7 +31,17 @@ modules/
   moderation/                                     Reports and administrative decisions
 components/ui/                                    Shared shadcn/ui primitives
 lib/server/db.ts                                  Server-only Prisma client setup
-prisma/                                           Data model and versioned migrations
+prisma.config.ts                                  CLI schema, migration and connection settings
+prisma/
+  schema.prisma                                   PostgreSQL provider and client generator
+  identity.prisma                                 Accounts and platform privileges
+  courses.prisma                                  Teaching assignments, content and quiz definitions
+  learning.prisma                                 Enrollment, progress, quiz results and reviews
+  commerce.prisma                                 Payments, callbacks and earnings
+  discussions.prisma                              Questions, replies, mentions and notifications
+  moderation.prisma                               Reports and decisions
+  migrations/                                     Versioned SQL, including PostgreSQL-specific rules
+generated/prisma/                                 Local generated client, ignored by Git
 public/                                           Public assets such as logos
 tests/integration/                                API and database behavior across modules
 tests/e2e/                                        Browser journeys across screens
@@ -42,6 +52,8 @@ docs/architecture/
 ```
 
 Add folders as their first use cases arrive. Parenthesized [route groups](https://nextjs.org/docs/app/getting-started/project-structure) organize layouts without contributing URL segments. The teaching example resolves to `/teach/[courseId]`. Each server operation still checks the viewer's access to that course.
+
+Server operations use `getDb()` from `@/lib/server/db`. The first call creates a Prisma client and the PostgreSQL pool. Importing the module alone needs no connection. Regenerate the client after editing the schema and keep generated files out of review.
 
 ### Inside one module
 

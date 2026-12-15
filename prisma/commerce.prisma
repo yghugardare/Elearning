@@ -1,0 +1,53 @@
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+/// A payment records an attempt at a particular price. Enrollment records access.
+model Payment {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String         @db.Uuid
+  courseId    String         @db.Uuid
+  amountPaise Int
+  provider    String
+  providerRef String
+  status      PaymentStatus  @default(PENDING)
+  createdAt   DateTime       @default(now()) @db.Timestamptz(3)
+  paidAt      DateTime?      @db.Timestamptz(3)
+  user        User           @relation(fields: [userId], references: [id])
+  course      Course         @relation(fields: [courseId], references: [id])
+  enrollment  Enrollment?
+  events      PaymentEvent[]
+  earnings    Earning[]
+
+  @@unique([provider, providerRef])
+  @@unique([id, userId, courseId])
+  @@unique([id, provider])
+  @@index([userId, createdAt])
+  @@index([courseId, status])
+}
+
+/// Deduplicate verified callbacks before handling a payment state transition.
+model PaymentEvent {
+  provider   String
+  eventId    String
+  paymentId  String   @db.Uuid
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+  payment    Payment  @relation(fields: [paymentId, provider], references: [id, provider])
+
+  @@id([provider, eventId])
+  @@index([paymentId])
+}
+
+/// Historical shares belong to users even after they leave the teaching team.
+model Earning {
+  paymentId    String  @db.Uuid
+  instructorId String  @db.Uuid
+  amountPaise  Int
+  payment      Payment @relation(fields: [paymentId], references: [id])
+  instructor   User    @relation(fields: [instructorId], references: [id])
+
+  @@id([paymentId, instructorId])
+  @@index([instructorId])
+}

@@ -1,0 +1,140 @@
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum TeachingRole {
+  INSTRUCTOR
+  TA
+}
+
+enum LessonKind {
+  VIDEO
+  READING
+  QUIZ
+}
+
+enum ChoiceMode {
+  SINGLE
+  MULTIPLE
+}
+
+model Category {
+  id      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name    String   @unique
+  courses Course[]
+}
+
+model Course {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String       @unique
+  title       String
+  description String?
+  coverKey    String?
+  /// Archiving affects discovery. Learner access is backed by Enrollment.
+  status      CourseStatus @default(DRAFT)
+  /// INR in integer paise. Zero denotes free access.
+  pricePaise  Int          @default(0)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  // Keep authorship even when the creator leaves the teaching team.
+  creatorId  String    @db.Uuid
+  creator    User      @relation(fields: [creatorId], references: [id])
+  categoryId String?   @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  staff       TeachingAssignment[]
+  sections    Section[]
+  enrollments Enrollment[]
+  payments    Payment[]
+  questions   Question[]
+  reports     Report[]
+
+  @@index([status, categoryId])
+}
+
+/// A user may teach one course and assist another. There is no privileged owner.
+model TeachingAssignment {
+  courseId   String       @db.Uuid
+  userId     String       @db.Uuid
+  role       TeachingRole
+  assignedAt DateTime     @default(now()) @db.Timestamptz(3)
+  course     Course       @relation(fields: [courseId], references: [id])
+  user       User         @relation(fields: [userId], references: [id])
+
+  @@id([courseId, userId])
+  @@index([userId, courseId])
+}
+
+model Section {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId String   @db.Uuid
+  title    String
+  position Int
+  course   Course   @relation(fields: [courseId], references: [id])
+  lessons  Lesson[]
+
+  @@unique([courseId, position])
+  // This key lets a lesson prove it belongs to the same course as its section.
+  @@unique([id, courseId])
+}
+
+model Lesson {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId       String     @db.Uuid
+  sectionId      String     @db.Uuid
+  title          String
+  position       Int
+  kind           LessonKind
+  /// The migration checks one valid content shape. Uploads store private object keys.
+  assetKey       String?
+  videoUrl       String?
+  passingPercent Int?       @db.SmallInt
+  section        Section    @relation(fields: [sectionId, courseId], references: [id, courseId])
+
+  resources     Resource[]
+  quizQuestions QuizQuestion[]
+  attempts      QuizAttempt[]
+  completions   LessonProgress[]
+  questions     Question[]
+
+  @@unique([sectionId, position])
+  @@unique([id, courseId])
+}
+
+/// Any lesson type can have attachments. A link and a stored file are alternatives.
+model Resource {
+  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lessonId String  @db.Uuid
+  title    String
+  url      String?
+  assetKey String?
+  lesson   Lesson  @relation(fields: [lessonId], references: [id])
+
+  @@index([lessonId])
+}
+
+model QuizQuestion {
+  id       String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lessonId String       @db.Uuid
+  position Int
+  prompt   String
+  mode     ChoiceMode
+  lesson   Lesson       @relation(fields: [lessonId], references: [id])
+  options  QuizOption[]
+
+  @@unique([lessonId, position])
+}
+
+model QuizOption {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId String       @db.Uuid
+  position   Int
+  text       String
+  /// Only the server's grading query should select the answer key.
+  isCorrect  Boolean
+  question   QuizQuestion @relation(fields: [questionId], references: [id])
+
+  @@unique([questionId, position])
+}

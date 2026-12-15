@@ -1,0 +1,29 @@
+/// SQL requires exactly one target. Real foreign keys prevent dangling reports.
+model Report {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId         String        @db.Uuid
+  courseId           String?       @db.Uuid
+  replyId            String?       @db.Uuid
+  reviewEnrollmentId String?       @db.Uuid
+  reason             String
+  createdAt          DateTime      @default(now()) @db.Timestamptz(3)
+  reporter           User          @relation(fields: [reporterId], references: [id])
+  course             Course?       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  reply              Reply?        @relation(fields: [replyId], references: [id], onDelete: Restrict)
+  review             Review?       @relation(fields: [reviewEnrollmentId], references: [enrollmentId], onDelete: Restrict)
+  actions            AdminAction[]
+}
+
+/// Keep the history of decisions separately from the original complaint.
+model AdminAction {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reportId  String   @db.Uuid
+  adminId   String   @db.Uuid
+  action    String
+  reason    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  report    Report   @relation(fields: [reportId], references: [id])
+  admin     User     @relation(fields: [adminId], references: [id])
+
+  @@index([reportId, createdAt])
+}

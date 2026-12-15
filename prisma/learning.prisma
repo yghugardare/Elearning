@@ -1,0 +1,65 @@
+/// The same learner access record powers both free and purchased courses.
+model Enrollment {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String           @db.Uuid
+  courseId    String           @db.Uuid
+  paymentId   String?          @db.Uuid
+  enrolledAt  DateTime         @default(now()) @db.Timestamptz(3)
+  user        User             @relation(fields: [userId], references: [id])
+  course      Course           @relation(fields: [courseId], references: [id])
+  // A successful payment by a different learner or for another course cannot be reused.
+  payment     Payment?         @relation(fields: [paymentId, userId, courseId], references: [id, userId, courseId], onDelete: Restrict)
+  completions LessonProgress[]
+  attempts    QuizAttempt[]
+  review      Review?
+
+  @@unique([userId, courseId])
+  @@unique([paymentId, userId, courseId])
+  @@unique([id, courseId])
+  @@index([userId, enrolledAt])
+  @@index([courseId])
+}
+
+/// One immutable result per submission. Preserve the threshold used for grading.
+model QuizAttempt {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  courseId       String          @db.Uuid
+  enrollmentId   String          @db.Uuid
+  lessonId       String          @db.Uuid
+  correct        Int
+  total          Int
+  passingPercent Int             @db.SmallInt
+  submittedAt    DateTime        @default(now()) @db.Timestamptz(3)
+  enrollment     Enrollment      @relation(fields: [enrollmentId, courseId], references: [id, courseId])
+  lesson         Lesson          @relation(fields: [lessonId, courseId], references: [id, courseId])
+  completion     LessonProgress?
+
+  @@unique([id, enrollmentId, lessonId])
+  @@index([enrollmentId, lessonId, submittedAt])
+}
+
+/// No row means to do. An attempt is required only for quiz completion.
+model LessonProgress {
+  enrollmentId String       @db.Uuid
+  lessonId     String       @db.Uuid
+  courseId     String       @db.Uuid
+  attemptId    String?      @db.Uuid
+  completedAt  DateTime     @default(now()) @db.Timestamptz(3)
+  enrollment   Enrollment   @relation(fields: [enrollmentId, courseId], references: [id, courseId])
+  lesson       Lesson       @relation(fields: [lessonId, courseId], references: [id, courseId])
+  attempt      QuizAttempt? @relation(fields: [attemptId, enrollmentId, lessonId], references: [id, enrollmentId, lessonId], onDelete: Restrict)
+
+  @@id([enrollmentId, lessonId])
+  @@unique([attemptId, enrollmentId, lessonId])
+  @@index([lessonId])
+}
+
+/// Enrollment is the primary key so each learner can update one review per course.
+model Review {
+  enrollmentId String     @id @db.Uuid
+  rating       Int        @db.SmallInt
+  feedback     String?
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  reports      Report[]
+}
