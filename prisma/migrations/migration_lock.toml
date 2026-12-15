@@ -1,0 +1,2 @@
+# Keep the provider aligned with prisma/schema.prisma.
+provider = "postgresql"

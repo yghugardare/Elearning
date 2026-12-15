@@ -30,7 +30,7 @@ Initial assumption — INR only. Store integer paise. A zero course price means 
 
 1. Free enrollment checks that the course is published and the price is zero. The enrollment has no payment.
 2. Paid checkout creates a pending Payment. Only the server verifies a provider event and matches the reference, amount and currency. Keep network calls outside the database transaction.
-3. In one transaction deduplicate the event, confirm the payment once, grant access and record instructor shares. Unique provider event IDs handle redelivery. A unique enrollment per user and course plus the payment state handle a second success event with a different ID.
+3. In one transaction deduplicate the event, confirm the payment once and insert the enrollment. Its `enrollment_grant` trigger records the shares automatically. Unique provider event IDs handle redelivery. A unique enrollment per user and course plus the payment state handle a second success event with a different ID.
 4. Divide equally in paise. For 10,000 paise and three instructors, allocate 3,334, 3,333 and 3,333. Resolve leftover paise in ascending instructor ID order for deterministic retries. TAs receive no share.
 
 Selling and studying are separate operations. Only published courses accept new enrollments. An archived course still serves the curriculum to existing learners. A real checkout integration will need an explicit policy for refunds and payments still in flight during archival.
@@ -49,5 +49,9 @@ Selling and studying are separate operations. Only published courses accept new 
 Inspect query plans on realistic data before adding more indexes. A unique constraint already creates an index. Avoid duplicating it for the same lookup.
 
 ## Migration discipline
+
+The first migration defines the Prisma model. The second adds checks and triggers. Once created, a lesson keeps its type to protect progress history. Replace a lesson to change its type. Quiz thresholds are whole percentages from 1 to 100. Review scores use 1 to 5. These are initial product defaults.
+
+The schema does not authorize a browser request. The upcoming service layer must verify course creation, validate access, grade submitted answers from the server's answer key and verify payment amounts with the provider. The database can check a score against the threshold, but it cannot authenticate the submitted answers or the payment provider.
 
 Use reviewed migrations to reproduce the database. Keep SQL constraints and trigger functions alongside the generated table definitions. Prisma's data model cannot express all of them, so schema synchronization alone is insufficient. Test a fresh database, check schema drift and exercise the SQL rules after migrations. [Prisma's migration guide](https://www.prisma.io/docs/orm/prisma-migrate/workflows/customizing-migrations) and [PostgreSQL constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) explain these boundaries.
