@@ -16,6 +16,8 @@ Run `pnpm db:validate` to check the Prisma schema and `pnpm db:test` to replay m
 
 For persistent storage, start with the [Windows CMD and pgAdmin guide](docs/database/windows-cmd.md). It covers the existing service on port 5432 and a separate instance on 55432. The [PowerShell guide](docs/database/local-postgres.md) covers the separate instance. Keep the local `.env` private.
 
+After applying migrations to the local `elearning` database, run `pnpm db:seed` for a fictional course marketplace. Open [the example queries](docs/database/explore.sql) in pgAdmin's Query Tool and run one selection at a time. The seed is a single transaction. Rerunning it skips the existing scenario, preserving local edits. Payment references and media keys are examples.
+
 ## Architecture and data model
 
 - [High-level design](docs/architecture/hld.md) covers user journeys, modules and dashboards.

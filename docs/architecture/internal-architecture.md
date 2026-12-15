@@ -41,6 +41,9 @@ prisma/
   discussions.prisma                              Questions, replies, mentions and notifications
   moderation.prisma                               Reports and decisions
   migrations/                                     Versioned SQL, including PostgreSQL-specific rules
+  seed.ts                                         Local demo transaction, sales and progress
+  seed/catalog.ts                                 Fictional people, course materials and quiz
+  seed/discussions.ts                             Peer replies, badges, inboxes and moderation
 generated/prisma/                                 Local generated client, ignored by Git
 public/                                           Public assets such as logos
 tests/integration/                                API and database behavior across modules

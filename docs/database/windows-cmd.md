@@ -126,7 +126,7 @@ For A, expand your existing PostgreSQL 18 connection and refresh **Databases**. 
 
 Expand **Databases → elearning → Schemas → public → Tables**. Refresh the Tables node. The initial migrations create 22 LMS tables, plus Prisma's `_prisma_migrations` history. Right-click a table and choose [View/Edit Data → All Rows](https://www.pgadmin.org/docs/pgadmin4/latest/editgrid.html). Refresh the grid after the application commits new data.
 
-**What should I see?** The migration history has records immediately. Application tables start empty. `pnpm db:test` uses memory and `pnpm db:test:local` rolls back its test rows. Neither seeds the LMS.
+**What should I see?** The migration history has records immediately. Application tables start empty. `pnpm db:test` uses memory and `pnpm db:test:local` rolls back its test rows. Run `pnpm db:seed` in CMD to persist the example courses, users and activity. Open [explore.sql](explore.sql) in the Query Tool and highlight one query at a time to follow the relationships.
 
 Open the **Query Tool** on `elearning` and run these queries separately to check the connection and see the migration history.
 
