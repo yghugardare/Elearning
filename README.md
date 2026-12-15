@@ -15,6 +15,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - [Low-level design](docs/architecture/lld.md) works through relationships, rules and failure cases.
 - [Codebase guide](docs/architecture/internal-architecture.md) maps the proposed folders and traces a question from the UI to the database.
 - [Entity relationship diagrams](docs/database/er-diagram.md) follow one learner across six views of the LMS.
+- [Database design](docs/database/design.md) explains integrity, access, grading and equal revenue splits.
 
 ## Contributing
 
