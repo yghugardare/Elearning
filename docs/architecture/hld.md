@@ -1,6 +1,6 @@
 # LMS high-level design
 
-**Working draft from the tldraw sketch and follow-up discussion.** We agreed on a modular monolith, a separate platform administrator, equal control for all instructors on a course and one primary type per lesson. Dashboard details and integrations remain proposals. See the [codebase guide](internal-architecture.md) for files and the [low-level design](lld.md) for rules to test.
+Start with the [product requirements](../requirements/product-requirements.md) and [user flows](../requirements/user-flows.md). This design maps those workflows to a modular monolith. Dashboard details and integrations remain proposals. See the [codebase guide](internal-architecture.md) for files and the [low-level design](lld.md) for rules to test.
 
 ## What the board describes
 

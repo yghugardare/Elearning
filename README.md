@@ -1,5 +1,9 @@
 # E-learning
 
+Start with the [product requirements](docs/requirements/product-requirements.md) for the business rules and roles. Then follow the [user flows](docs/requirements/user-flows.md) to see how the example learners and teaching team use the system.
+
+## Local development
+
 Install dependencies and start the development server:
 
 ```sh

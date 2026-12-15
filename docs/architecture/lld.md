@@ -1,6 +1,6 @@
 # LMS low-level design
 
-**Draft before the Prisma schema.** The platform admin role, equal instructor authority and single lesson type are confirmed. Record names and implementation details are proposals. See the [system overview](hld.md) for scope and the [codebase guide](internal-architecture.md) for where an operation lives.
+The [product requirements](../requirements/product-requirements.md) define the business rules and the [user flows](../requirements/user-flows.md) show the intended outcomes. This document explains the relationships behind them. See the [database design](../database/design.md) for implemented constraints and the [codebase guide](internal-architecture.md) for where future operations belong. API examples below are proposals.
 
 ## Start with one account and three courses
 
