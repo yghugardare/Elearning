@@ -1,0 +1,26 @@
+enum PlatformRole {
+  MEMBER
+  ADMIN
+}
+
+/// Verification opens teaching to everyone. Course permissions live on assignments.
+model User {
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String       @unique
+  fullName        String
+  emailVerifiedAt DateTime?    @db.Timestamptz(3)
+  platformRole    PlatformRole @default(MEMBER)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(3)
+
+  createdCourses Course[]
+  assignments    TeachingAssignment[]
+  enrollments    Enrollment[]
+  payments       Payment[]
+  earnings       Earning[]
+  questions      Question[]
+  replies        Reply[]
+  mentions       Mention[]
+  notifications  Notification[]
+  reports        Report[]
+  adminActions   AdminAction[]
+}

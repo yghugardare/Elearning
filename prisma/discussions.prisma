@@ -1,0 +1,66 @@
+/// An optional lesson narrows a question to one place in the course.
+model Question {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authorId      String         @db.Uuid
+  courseId      String         @db.Uuid
+  lessonId      String?        @db.Uuid
+  text          String
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  author        User           @relation(fields: [authorId], references: [id])
+  course        Course         @relation(fields: [courseId], references: [id])
+  lesson        Lesson?        @relation(fields: [lessonId, courseId], references: [id, courseId], onDelete: Restrict)
+  replies       Reply[]
+  mentions      Mention[]
+  notifications Notification[]
+
+  @@index([courseId, createdAt, id])
+  @@index([lessonId, createdAt, id])
+}
+
+model Reply {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId    String         @db.Uuid
+  parentId      String?        @db.Uuid
+  authorId      String         @db.Uuid
+  text          String
+  /// Null for peer replies. The database snapshots course staff status on insert.
+  badge         TeachingRole?
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  author        User           @relation(fields: [authorId], references: [id])
+  question      Question       @relation(fields: [questionId], references: [id])
+  // Include the question key so a child cannot cross discussion threads.
+  parent        Reply?         @relation("Thread", fields: [parentId, questionId], references: [id, questionId], onDelete: Restrict)
+  children      Reply[]        @relation("Thread")
+  notifications Notification[]
+  reports       Report[]
+
+  @@unique([id, questionId])
+  @@index([questionId, createdAt, id])
+  @@index([parentId])
+}
+
+/// Mention by user ID so display name changes cannot retarget old mentions.
+model Mention {
+  questionId String   @db.Uuid
+  userId     String   @db.Uuid
+  question   Question @relation(fields: [questionId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@id([questionId, userId])
+}
+
+/// A null reply identifies a new question alert. Deduplicate per recipient.
+model Notification {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipientId String    @db.Uuid
+  questionId  String    @db.Uuid
+  replyId     String?   @db.Uuid
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  readAt      DateTime? @db.Timestamptz(3)
+  recipient   User      @relation(fields: [recipientId], references: [id])
+  question    Question  @relation(fields: [questionId], references: [id])
+  reply       Reply?    @relation(fields: [replyId, questionId], references: [id, questionId], onDelete: Restrict)
+
+  @@unique([recipientId, questionId, replyId])
+  @@index([recipientId, readAt, createdAt])
+}
